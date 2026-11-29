@@ -10,7 +10,7 @@
 # Kpakam
 
 **Kpakam** is a sales and debt book for Nigerian market traders. A trader types
-or says one sentence, such as _"sold 3 bags of rice 45k, Mama Bisi owes 10k"_.
+or says one sentence, such as _"sold 3 bags of rice 180k, Mama Bisi owes 30k"_.
 Kpakam turns it into correct entries, works without network, and shows who owes
 money. "Kpakam" means _exactly right_.
 

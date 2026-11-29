@@ -17,7 +17,7 @@ export const MESSAGES = {
   },
   quickEntry: {
     label: 'What happened?',
-    placeholder: 'e.g. sold 3 bags of rice 45k, Mama Bisi owes 10k',
+    placeholder: 'e.g. sold 3 bags of rice 180k, Mama Bisi owes 30k',
     submit: 'Send',
     charsLeft: (n: number) => `${n} characters left`,
     working: 'Reading your note…',
