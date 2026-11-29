@@ -25,6 +25,49 @@ export function noteAmounts(note: string): number[] {
   return [...amounts];
 }
 
+const OWE_WORDS = /^(owe|owes|owing|owed|balance|remain|remaining)$/;
+const PAY_WORDS = /^(paid|pay|pays|paying|gave|give|deposit|deposited)$/;
+const ROLE_REACH = 4;
+
+/** One note word as an amount ("30k," → 30000), or null. */
+function amountOf(token: string): number | null {
+  const found = noteAmounts(token.replace(/[.,;:!?]+$/, ''));
+  return found.length === 1 && /\d/.test(token) ? (found[0] ?? null) : null;
+}
+
+/**
+ * What the note says each amount is: "owes 30k" and "the 3k wey she dey owe" make 30k and 3k owed;
+ * "paid 150k" makes 150k paid. Each amount takes the role of the nearest such word within four words.
+ */
+export function amountRoles(note: string): { readonly owed: number[]; readonly paid: number[] } {
+  const tokens = note.toLowerCase().split(/\s+/).filter(Boolean);
+  const roleAt = (i: number) => {
+    const word = (tokens[i] ?? '').replace(/[^a-z]/g, '');
+    return OWE_WORDS.test(word) ? 'owed' : PAY_WORDS.test(word) ? 'paid' : null;
+  };
+  const owed: number[] = [];
+  const paid: number[] = [];
+  // A role word counts only inside the amount's clause: never across a comma or full stop.
+  const ends = (i: number) => /[.,;:!?]$/.test(tokens[i] ?? '');
+  const roleNear = (i: number) => {
+    let back = true;
+    let ahead = !ends(i);
+    for (let d = 1; d <= ROLE_REACH; d += 1) {
+      back = back && !ends(i - d);
+      const role = (back ? roleAt(i - d) : null) ?? (ahead ? roleAt(i + d) : null);
+      if (role !== null) return role;
+      ahead = ahead && !ends(i + d);
+    }
+    return null;
+  };
+  tokens.forEach((token, i) => {
+    const value = amountOf(token);
+    const role = value === null || value < MIN_NAIRA ? null : roleNear(i);
+    if (role !== null && value !== null) (role === 'owed' ? owed : paid).push(value);
+  });
+  return { owed, paid };
+}
+
 function noteQuantities(note: string, drafts: readonly Draft[]): number[] {
   const quantities = new Set<number>();
   for (const match of note.matchAll(QUANTITY)) quantities.add(Number(match[1]));
@@ -68,6 +111,7 @@ interface Context {
   readonly found: Found;
   readonly noteWords: readonly string[];
   readonly listed: string;
+  readonly roles: { readonly owed: readonly number[]; readonly paid: readonly number[] };
 }
 
 function amountRules(draft: Draft, context: Context & { readonly at: string }): string[] {
@@ -76,12 +120,27 @@ function amountRules(draft: Draft, context: Context & { readonly at: string }): 
   const problems: string[] = [];
   if (!grounded(draft.totalNaira, found))
     problems.push(`${at}.totalNaira (${draft.totalNaira}) is not an amount in the note (${listed}). Copy amounts from the note: "45k" means 45000.`);
-  if (draft.kind === 'credit_sale' && draft.paidNaira !== null && draft.paidNaira > 0) {
-    const owed = draft.totalNaira - draft.paidNaira;
-    if (!grounded(owed, found) && !grounded(draft.paidNaira, found))
-      problems.push(`${at}: neither paidNaira (${draft.paidNaira}) nor the amount still owed (${owed}) is an amount in the note (${listed}).`);
-  }
+  if (draft.kind === 'credit_sale') problems.push(...creditRule(draft, context));
   return problems;
+}
+
+/**
+ * A credit sale must owe what the note says is owed ("owes 30k"), or have paid what it says was paid
+ * ("paid 150k"). Without such words, the paid or the owed amount must at least be in the note.
+ */
+function creditRule(draft: Draft, context: Context & { readonly at: string }): string[] {
+  const { found, listed, at, roles } = context;
+  const paid = draft.paidNaira ?? 0;
+  const owed = draft.totalNaira - paid;
+  if (roles.owed.length > 0)
+    return roles.owed.some((a) => near(a, owed))
+      ? []
+      : [`${at}: the note says ${roles.owed.join(' or ')} is still owed, but totalNaira minus paidNaira is ${owed}.`];
+  if (roles.paid.length > 0)
+    return roles.paid.some((a) => near(a, paid)) ? [] : [`${at}: the note says ${roles.paid.join(' or ')} was paid, but paidNaira is ${paid}.`];
+  return paid === 0 || grounded(owed, found) || grounded(paid, found)
+    ? []
+    : [`${at}: neither paidNaira (${paid}) nor the amount still owed (${owed}) is an amount in the note (${listed}).`];
 }
 
 function wordRules(draft: Draft, context: { readonly at: string; readonly noteWords: readonly string[] }): string[] {
@@ -101,7 +160,7 @@ export function amountProblems(drafts: readonly Draft[], note: string): string[]
   const amounts = noteAmounts(note);
   const found: Found = { amounts, quantities: noteQuantities(note, drafts) };
   const listed = amounts.join(', ');
-  const context: Context = { found, noteWords, listed };
+  const context: Context = { found, noteWords, listed, roles: amountRoles(note) };
   const problems = drafts.flatMap((draft, index) => [
     ...amountRules(draft, { ...context, at: `drafts[${index}]` }),
     ...wordRules(draft, { at: `drafts[${index}]`, noteWords }),

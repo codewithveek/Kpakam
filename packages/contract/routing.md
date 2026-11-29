@@ -62,7 +62,10 @@ For typed notes, validation on the device also includes a **note check**, becaus
 small model can return valid JSON that is still wrong:
 
 - every `totalNaira` is an amount written in the note (`45k` = 45000) or a quantity
-  times one; for a credit sale, the paid or the owed amount is one too;
+  times one;
+- a credit sale owes what the note says is owed ("owes 30k", "the 5k wey e dey owe
+  still remain") or has paid what it says was paid ("paid 150k"). An amount takes
+  the role of the nearest owe or pay word within four words in its clause;
 - every amount of ₦50 or more in the note is used by some draft (so "owes 10k" is
   not dropped);
 - every `item` and `customerName` appears in the note (no invented entries).
