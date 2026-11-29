@@ -38,11 +38,15 @@ function normaliseDraft(draft: {
   customerName?: string | null | undefined;
   confidence: number;
 }): Draft {
+  const item = cleanText(draft.item);
+  const unit = cleanText(draft.unit);
+  // "2 crate" + "crate of egg" would read "2 crate crate of egg": keep the unit once.
+  const unitInItem = item !== null && unit !== null && item.toLowerCase().startsWith(unit.toLowerCase().replace(/s$/, ''));
   return {
     kind: draft.kind,
-    item: cleanText(draft.item),
+    item,
     quantity: draft.quantity ?? null,
-    unit: cleanText(draft.unit),
+    unit: unitInItem ? null : unit,
     totalNaira: draft.totalNaira,
     paidNaira: draft.kind === 'credit_sale' ? (draft.paidNaira ?? 0) : null,
     customerName: cleanText(draft.customerName),

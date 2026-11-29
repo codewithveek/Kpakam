@@ -24,6 +24,15 @@ describe('validateDraftOutput', () => {
     expect(result.ok && result.value.drafts[0]?.unit).toBeNull();
   });
 
+  it('drops a unit the item already starts with ("crate" + "crate of egg")', () => {
+    const raw = JSON.stringify({
+      drafts: [{ kind: 'sale', item: 'crate of egg', quantity: 2, unit: 'crates', totalNaira: 18000, confidence: 0.9 }],
+      needsClarification: null,
+    });
+    const result = validateDraftOutput(raw);
+    expect(result.ok && result.value.drafts[0]).toMatchObject({ item: 'crate of egg', unit: null, quantity: 2 });
+  });
+
   it('accepts fenced JSON from small models', () => {
     expect(validateDraftOutput(`\`\`\`json\n${JSON.stringify(good)}\n\`\`\``).ok).toBe(true);
     expect(stripCodeFences('  {"a":1} ')).toBe('{"a":1}');
