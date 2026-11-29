@@ -53,7 +53,7 @@ class ReversalAndBalanceTest {
         assertEquals(JournalKind.REVERSAL, reversal.kind)
         assertEquals(original.id, reversal.reverses)
         assertEquals(original.customerId, reversal.customerId)
-        assertEquals("Reversal: 3 bag rice", reversal.description)
+        assertEquals("Reversal: 3 bags of rice", reversal.description)
         assertEquals(original.lines.map { it.account to -it.amount }, reversal.lines.map { it.account to it.amount })
         assertEquals(emptyList<String>(), TestFixtures.journalSchema.validate(JournalJson.toJson(reversal)))
     }

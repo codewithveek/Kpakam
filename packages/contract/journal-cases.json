@@ -16,7 +16,7 @@
       "customer": false,
       "expected": {
         "kind": "sale",
-        "description": "3 bag rice",
+        "description": "3 bags of rice",
         "lines": [
           ["cash", 4500000],
           ["sales", -4500000]
@@ -56,7 +56,7 @@
       "customer": true,
       "expected": {
         "kind": "credit_sale",
-        "description": "3 bag rice",
+        "description": "3 bags of rice",
         "lines": [
           ["cash", 3500000],
           ["receivable", 1000000],
@@ -118,7 +118,7 @@
       "customer": true,
       "expected": {
         "kind": "sale",
-        "description": "2 crate egg",
+        "description": "2 crates of egg",
         "lines": [
           ["cash", 900000],
           ["sales", -900000]
@@ -192,7 +192,7 @@
       "customer": false,
       "expected": {
         "kind": "sale",
-        "description": "2.5 litre palm oil",
+        "description": "2.5 litres of palm oil",
         "lines": [
           ["cash", 500000],
           ["sales", -500000]

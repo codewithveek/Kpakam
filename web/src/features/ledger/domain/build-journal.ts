@@ -2,6 +2,7 @@ import type { Draft, DraftKind } from '@/inference/domain/draft';
 import type { CustomerId, Ulid } from '@/shared/ids/ulid';
 import { nairaToKobo, negateKobo, subtractKobo, type Kobo } from '@/shared/money/kobo';
 import { err, ok, type Result } from '@/shared/result';
+import { describeGoods } from '@/shared/text/goods';
 import { lagosDay, toLagosIso } from '@/shared/time/lagos';
 import { JOURNAL_SCHEMA_VERSION, receivableAccount, type Journal, type JournalKind, type JournalLine, type JournalSource, type LedgerError } from './journal';
 
@@ -29,15 +30,9 @@ interface Posting {
 
 const line = (account: JournalLine['account'], amountKobo: Kobo): JournalLine => ({ account, amountKobo });
 
-function formatQuantity(quantity: number | null): string | null {
-  return quantity === null ? null : String(Number(quantity.toFixed(4)));
-}
-
-/** Builds the journal description (ledger.md "Description"). */
+/** Builds the journal description (ledger.md "Description"): "3 bags of rice", or the kind label. */
 export function describeDraft(draft: Draft): string {
-  const parts = [formatQuantity(draft.quantity), draft.unit, draft.item].filter((part): part is string => part !== null && part !== '');
-  const text = parts.length > 0 ? parts.join(' ') : KIND_LABEL[draft.kind];
-  return text.slice(0, MAX_DESCRIPTION);
+  return (describeGoods(draft) ?? KIND_LABEL[draft.kind]).slice(0, MAX_DESCRIPTION);
 }
 
 function postCreditSale(amounts: { total: Kobo; paid: Kobo }, customerId: CustomerId | null): Result<Posting, LedgerError> {

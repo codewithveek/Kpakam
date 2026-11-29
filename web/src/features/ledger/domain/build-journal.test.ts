@@ -89,7 +89,7 @@ describe('buildReversal', () => {
     expect(result.value.reverses).toBe(original.value.id);
     expect(result.value.lines.map((l) => l.amountKobo)).toEqual(original.value.lines.map((l) => 0 - l.amountKobo));
     expect(result.value.customerId).toBe(original.value.customerId);
-    expect(result.value.description).toBe('Reversal: 3 bag rice');
+    expect(result.value.description).toBe('Reversal: 3 bags of rice');
   });
 
   it('refuses to reverse twice', () => {

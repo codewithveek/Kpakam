@@ -41,10 +41,21 @@ The journal keeps `customerId` when a customer was resolved, even for a `sale`.
 
 ### Description
 
-Join the non-empty parts `[quantity, unit, item]` with single spaces.
-Format `quantity` without trailing zeros (`3`, `2.5`). If the result is empty,
-use the kind label: `Sale`, `Expense`, `Repayment`, `Credit sale`. Trim to 120
-characters.
+Write the goods the way people say them. Format `quantity` without trailing
+zeros (`3`, `2.5`).
+
+- With a unit: `[quantity] unit of item`. The unit is singular when the quantity
+  is 1 or missing, plural otherwise (add `es` after x, z, ch, sh; `y` after a
+  consonant becomes `ies`; otherwise add `s`; a unit that already ends in `s` is
+  kept). Singular removes those endings again. `kg`, `g`, `mg`, `l`, `ml`, `cl`,
+  `paint`, `derica`, `mudu` and `dozen` never change. Leave out `of` when the item
+  already starts with `of `. Examples: `3 bags of rice`, `1 bag of rice`,
+  `2.5 litres of palm oil`, `2 paint of garri`.
+- Without a unit: `quantity item`, but just `item` when the quantity is 1
+  (`transport`, not `1 transport`).
+- Nothing at all: the kind label: `Sale`, `Expense`, `Repayment`, `Credit sale`.
+
+Trim to 120 characters.
 
 ## Reversal
 

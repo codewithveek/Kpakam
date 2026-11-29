@@ -226,19 +226,14 @@ private fun OwesLine(draft: Draft) {
     )
 }
 
-/** "3 bag rice · Mama Bisi": goods, then the customer (credit sales show the customer in the owes line). */
+/** "3 bags of rice · Mama Bisi": goods, then the customer (credit sales show the customer in the owes line). */
 private fun detailLine(draft: Draft): String {
-    val goods =
-        listOfNotNull(
-            draft.quantity?.let(JournalBuilder::formatQuantity),
-            draft.unit,
-            draft.item,
-        ).joinToString(" ")
+    val goods = JournalBuilder.describeGoods(draft)
     val customer = draft.customerName.takeIf { draft.kind != DraftKind.CREDIT_SALE }
-    return listOfNotNull(goods.ifBlank { null }, customer).joinToString(" · ")
+    return listOfNotNull(goods, customer).joinToString(" · ")
 }
 
-/** One sentence per draft for text-to-speech: "Sale, 3 bag rice, 45,000 naira." */
+/** One sentence per draft for text-to-speech: "Sale, 3 bags of rice, 180,000 naira." */
 @Composable
 private fun draftSpeech(draft: Draft): String =
     stringResource(

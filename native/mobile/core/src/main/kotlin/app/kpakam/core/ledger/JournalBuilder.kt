@@ -105,16 +105,56 @@ public object JournalBuilder {
     private fun saleLines(total: Kobo) = listOf(JournalLine(Account.Cash, total), JournalLine(Account.Sales, -total))
 
     /**
-     * Returns the description: the non-empty parts `[quantity, unit, item]` joined by
-     * single spaces, or the label of the journal [kind] when all parts are empty.
+     * Returns the description (ledger.md "Description"): the goods as people say them
+     * ("3 bags of rice"), or the label of the journal [kind] when there are none.
      * Trimmed to 120 characters.
      */
-    public fun describe(draft: Draft, kind: JournalKind): String {
-        val parts =
-            listOfNotNull(draft.quantity?.let(::formatQuantity), draft.unit?.trim(), draft.item?.trim())
-                .filter { it.isNotEmpty() }
-        val text = parts.joinToString(" ").ifEmpty { kind.label }
-        return text.take(MAX_DESCRIPTION)
+    public fun describe(draft: Draft, kind: JournalKind): String =
+        (describeGoods(draft) ?: kind.label).take(MAX_DESCRIPTION)
+
+    /**
+     * The goods phrase, or `null` when there is nothing to say: `[quantity] unit of item`
+     * with the unit singular for 1 (or no quantity) and plural otherwise, or `quantity item`
+     * without a unit (just `item` for 1).
+     */
+    public fun describeGoods(draft: Draft): String? {
+        val unit = draft.unit?.trim()?.ifEmpty { null }
+        val item = draft.item?.trim()?.ifEmpty { null }
+        val quantity = draft.quantity
+        val count = quantity?.let(::formatQuantity)
+        if (unit != null) {
+            val unitWord = if (quantity == null || quantity == 1.0) singularUnit(unit) else pluralUnit(unit)
+            val tail = if (item == null) "" else if (item.lowercase().startsWith("of ")) " $item" else " of $item"
+            return listOfNotNull(count, unitWord).joinToString(" ") + tail
+        }
+        return when {
+            item == null -> count
+            count == null || quantity == 1.0 -> item
+            else -> "$count $item"
+        }
+    }
+
+    private val invariantUnits = setOf("kg", "g", "mg", "l", "ml", "cl", "paint", "derica", "mudu", "dozen")
+
+    private fun pluralUnit(unit: String): String {
+        val lower = unit.lowercase()
+        return when {
+            lower in invariantUnits || lower.endsWith("s") -> unit
+            Regex("(x|z|ch|sh)$").containsMatchIn(lower) -> unit + "es"
+            Regex("[^aeiou]y$").containsMatchIn(lower) -> unit.dropLast(1) + "ies"
+            else -> unit + "s"
+        }
+    }
+
+    private fun singularUnit(unit: String): String {
+        val lower = unit.lowercase()
+        return when {
+            lower in invariantUnits -> unit
+            lower.endsWith("ies") -> unit.dropLast(3) + "y"
+            Regex("(x|z|ch|sh)es$").containsMatchIn(lower) -> unit.dropLast(2)
+            lower.endsWith("s") && !lower.endsWith("ss") -> unit.dropLast(1)
+            else -> unit
+        }
     }
 
     /** Formats a quantity without trailing zeros: `3`, `2.5`. */

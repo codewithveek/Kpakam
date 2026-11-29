@@ -3,6 +3,7 @@ import { DraftEditor } from '@/inference/components/draft-editor';
 import type { Draft } from '@/inference/domain/draft';
 import { formatDraftNaira } from '@/shared/money/format';
 import { MESSAGES } from '@/shared/messages/en';
+import { describeGoods } from '@/shared/text/goods';
 import { CheckIcon, CloseIcon, EditIcon } from '@/shared/ui/icons';
 import { KindAvatar } from '@/shared/ui/kind-avatar';
 
@@ -16,7 +17,8 @@ export interface DraftCardProps {
 /** Plain-words summary of a draft, read aloud by text-to-speech. */
 export function describeForTrader(draft: Draft): string {
   const parts: string[] = [MESSAGES.drafts.kind[draft.kind], formatDraftNaira(draft.totalNaira)];
-  if (draft.item !== null) parts.push([draft.quantity, draft.unit, draft.item].filter((p) => p !== null).join(' '));
+  const goods = describeGoods(draft);
+  if (goods !== null) parts.push(goods);
   if (draft.kind === 'credit_sale') parts.push(owesLine(draft));
   else if (draft.customerName !== null) parts.push(draft.customerName);
   return parts.join(' · ');
@@ -27,7 +29,7 @@ function owesLine(draft: Draft): string {
 }
 
 function detailLine(draft: Draft): string {
-  const goods = [draft.quantity, draft.unit, draft.item].filter((p) => p !== null).join(' ');
+  const goods = describeGoods(draft);
   return [goods, draft.kind === 'credit_sale' ? null : draft.customerName].filter((p) => p !== null && p !== '').join(' · ');
 }
 
