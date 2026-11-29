@@ -46,6 +46,35 @@ describe('text tasks', () => {
     expect(await service.summariseDay({})).toBeNull();
   });
 
+  it('writes a reminder on the phone; the name never goes into the prompt', async () => {
+    const { service, calls, events } = setup({}, { device: ['Hello {name}, ₦10,000 is still on your account with me. Thank you!'] });
+    const draft = await service.draftReminder({ name: 'Mama Bisi', owed: '₦10,000', language: 'en' });
+    expect(draft).toEqual({ text: 'Hello Mama Bisi, ₦10,000 is still on your account with me. Thank you!', source: 'on_device', reason: 'DEFAULT_DEVICE' });
+    expect(calls[0]?.target).toBe('device');
+    expect(calls[0]?.request.prompt).toContain('₦10,000');
+    expect(calls[0]?.request.prompt).not.toContain('Mama Bisi');
+    expect(events[0]).toMatchObject({ task: 'reminder', source: 'on_device', valid: true, escalated: false });
+  });
+
+  it('asks online once when the phone message fails the check', async () => {
+    const { service, calls, events } = setup({}, { device: ['Pay ₦99,000 now'], cloud: ['Hello {name}, abeg ₦10,000 still dey my book. Thank you!'] });
+    const draft = await service.draftReminder({ name: 'Bisi', owed: '₦10,000', language: 'pcm' });
+    expect(draft.source).toBe('in_cloud');
+    expect(draft.reason).toBe('VALIDATION_ESCALATION');
+    expect(calls.map((c) => c.target)).toEqual(['device', 'cloud']);
+    expect(calls[1]?.request.prompt).not.toContain('Bisi');
+    expect(events[0]).toMatchObject({ task: 'reminder', escalated: true, attempts: 2 });
+  });
+
+  it('uses the ready-made message when nothing can run', async () => {
+    const { service, calls } = setup({ online: false, deviceModel: 'unavailable' }, {});
+    const draft = await service.draftReminder({ name: 'Bisi', owed: '₦10,000', language: 'en' });
+    expect(draft.source).toBe('built_in');
+    expect(draft.text).toContain('Bisi');
+    expect(draft.text).toContain('₦10,000');
+    expect(calls).toHaveLength(0);
+  });
+
   it('streams weekly insights from the cloud, and holds them for data-saver', async () => {
     const chunks: string[] = [];
     const ok = setup({}, { cloud: ['Best sellers: rice.'] });

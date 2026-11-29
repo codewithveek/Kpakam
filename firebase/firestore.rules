@@ -74,7 +74,7 @@ rules_version = '2';
 // Document ID: any string
 // Fields (exactly these keys):
 //   - id: string (== document ID)
-//   - task: one of parse_text | parse_image | parse_audio | summary | insights
+//   - task: one of parse_text | parse_image | parse_audio | summary | reminder | insights
 //   - target: one of device | cloud | queue
 //   - reason: string (1..40 chars)
 //   - source: one of on_device | in_cloud | none
@@ -336,7 +336,7 @@ service cloud.firestore {
                                  'valid', 'attempts', 'escalated', 'queuedMs',
                                  'promptVersion', 'createdAt', 'schemaVersion']) &&
         data.id == eventId &&
-        data.task in ['parse_text', 'parse_image', 'parse_audio', 'summary', 'insights'] &&
+        data.task in ['parse_text', 'parse_image', 'parse_audio', 'summary', 'reminder', 'insights'] &&
         data.target in ['device', 'cloud', 'queue'] &&
         isStringLen(data.reason, 1, 40) &&
         data.source in ['on_device', 'in_cloud', 'none'] &&

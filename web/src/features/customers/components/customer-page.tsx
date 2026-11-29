@@ -8,8 +8,9 @@ import { formatNaira } from '@/shared/money/format';
 import { MESSAGES } from '@/shared/messages/en';
 import { Avatar } from '@/shared/ui/avatar';
 import { Button } from '@/shared/ui/button';
-import { ChevronLeftIcon } from '@/shared/ui/icons';
+import { ChevronLeftIcon, MessageIcon } from '@/shared/ui/icons';
 import { SectionHeader } from '@/shared/ui/list';
+import { RemindSheet } from './remind-sheet';
 
 function RecordPayment({ customer }: { readonly customer: Customer }) {
   const { ledger } = useServices();
@@ -65,6 +66,7 @@ function CustomerDetail({ customer, customerId }: { readonly customer: Customer;
   const view = useCustomerJournals(customerId);
   const { byId } = useCustomers();
   const owes = customer.balanceKobo > 0;
+  const [reminding, setReminding] = useState(false);
   return (
     <>
       <section className="flex flex-col items-center gap-4 rounded-[32px] bg-surface p-6 text-center">
@@ -76,7 +78,13 @@ function CustomerDetail({ customer, customerId }: { readonly customer: Customer;
           </p>
           <p className={`mt-1 text-[15px] font-medium ${owes ? 'text-credit' : 'text-muted'}`}>{owes ? MESSAGES.customers.owes : MESSAGES.customers.settled}</p>
         </div>
+        {owes && (
+          <Button variant="soft" icon={<MessageIcon width={18} height={18} />} onClick={() => setReminding(true)}>
+            {MESSAGES.reminder.button}
+          </Button>
+        )}
       </section>
+      {owes && <RemindSheet customer={customer} open={reminding} onClose={() => setReminding(false)} />}
       <RecordPayment customer={customer} />
       <SectionHeader title={MESSAGES.customers.history} />
       <JournalList entries={view.entries} reversed={view.reversed} customers={byId} label={MESSAGES.customers.history} />

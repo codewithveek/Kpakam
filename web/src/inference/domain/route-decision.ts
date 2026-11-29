@@ -1,5 +1,5 @@
 /** Jobs the router can place (routing.md). */
-export type AiTask = 'parse_text' | 'parse_image' | 'parse_audio' | 'summary' | 'insights';
+export type AiTask = 'parse_text' | 'parse_image' | 'parse_audio' | 'summary' | 'reminder' | 'insights';
 export type RoutableTask = Exclude<AiTask, 'parse_audio'>;
 
 export type DeviceModelState = 'available' | 'downloadable' | 'downloading' | 'unavailable';

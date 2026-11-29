@@ -18,6 +18,12 @@ everything after the closing `---`, trimmed.
 - **Summary and insights:** replace `{{totals}}` or `{{week}}` with compact JSON.
   These contain totals and item names only. Customer names appear only in
   insights ("Who to follow up"), which is a cloud call the trader starts.
+- **Reminder:** replace `{{language}}` with `English` or `Nigerian Pidgin` and
+  `{{owed}}` with the amount formatted like `₦10,000`. The customer's name is
+  never in the prompt: the model writes the literal placeholder `{name}` and
+  the app puts the name in on the phone. The output must contain `{name}` and
+  the exact amount, and no other number; otherwise the app uses its built-in
+  message for that language. Routing is the same as summary (task `reminder`).
 
 The prompt version that produced each draft is stored on the journal
 (`source.promptVersion`) and in `aiEvents`.

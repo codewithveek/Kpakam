@@ -6,6 +6,7 @@ public enum class AiTask(public val wire: String) {
     PARSE_IMAGE("parse_image"),
     PARSE_AUDIO("parse_audio"),
     SUMMARY("summary"),
+    REMINDER("reminder"),
     INSIGHTS("insights"),
 }
 

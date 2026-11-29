@@ -49,6 +49,10 @@ describe('aiEvents create', () => {
     );
   });
 
+  it('allows a debt reminder event', async () => {
+    await assertSucceeds(createAsAlice(aiEventDoc(EVENT_ID, { task: 'reminder', promptVersion: 'reminder-v1' })));
+  });
+
   it('allows the boundary values latencyMs 600000 and attempts 5', async () => {
     await assertSucceeds(createAsAlice(aiEventDoc(EVENT_ID, { latencyMs: 600_000, attempts: 5 })));
   });

@@ -463,6 +463,34 @@
         "confidence": "normal",
         "queueReason": null
       }
+    },
+    {
+      "name": "debt reminder is written on the phone",
+      "signals": {
+        "task": "reminder",
+        "chars": 120
+      },
+      "expected": {
+        "target": "device",
+        "reason": "DEFAULT_DEVICE",
+        "confidence": "normal",
+        "queueReason": null
+      }
+    },
+    {
+      "name": "debt reminder offline without device model waits",
+      "signals": {
+        "task": "reminder",
+        "chars": 120,
+        "deviceModel": "unavailable",
+        "online": false
+      },
+      "expected": {
+        "target": "queue",
+        "reason": "DEVICE_UNAVAILABLE",
+        "confidence": "normal",
+        "queueReason": "OFFLINE"
+      }
     }
   ],
   "speech": [
