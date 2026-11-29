@@ -50,7 +50,7 @@ jobs:
       - run: npm run build
       - name: Bundle budgets
         run: npm run budgets -w @kpakam/web
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: web-coverage
@@ -93,7 +93,7 @@ jobs:
         run: npm run test:e2e -w @kpakam/web
         env:
           CI: 'true'
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: playwright-report
@@ -125,7 +125,7 @@ jobs:
       - name: Run Lighthouse CI
         run: npx @lhci/cli@0.15.1 autorun --config=lighthouserc.json
         working-directory: web
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lighthouse-reports
@@ -147,7 +147,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Contract tests, unit tests, ktlint, detekt, debug build
         run: ./gradlew --no-daemon :core:test :app:testDebugUnitTest ktlintCheck detekt :app:assembleDebug
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: android-test-reports
