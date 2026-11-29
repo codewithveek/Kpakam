@@ -2,9 +2,10 @@
 // Usage: node scripts/check-budgets.mjs
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-const DIST = new URL('../dist/', import.meta.url).pathname;
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const KB = 1024;
 const BUDGETS = {
   shellJsKb: 170, // PRD: initial JS (gzip), shell route

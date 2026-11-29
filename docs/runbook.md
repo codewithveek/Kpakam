@@ -12,9 +12,16 @@ steps in order. Each step does one thing.
    (see `web/.env.example`).
 5. Register an **Android** app with package name `app.kpakam`. Download
    `google-services.json` to `native/mobile/app/`. Do not commit it.
-6. Turn on Firebase AI Logic with the Gemini Developer API:
-   `npx -y firebase-tools@latest init ailogic`
-7. Put the project id in `.firebaserc` (replace `demo-kpakam`).
+6. Turn on Firebase AI Logic with the Gemini Developer API (free tier, no Blaze
+   plan needed):
+   `FIREBASE_CLI_EXPERIMENTS=ailogic npx firebase ailogic:providers:enable gemini-developer-api`
+   (or `npx -y firebase-tools@latest init ailogic`). New API switches take a few
+   minutes to reach every server; calls fail with `USER_PROJECT_DENIED` until then.
+7. Put the project id in `.firebaserc`. The live project is `kpakam-app`.
+
+The CLI can do most of this: `firebase projects:create`, `firebase apps:create WEB`,
+`firebase apps:sdkconfig WEB <appId>`, `firebase firestore:databases:create "(default)" --location europe-west2`,
+and `firebase deploy --only auth` (anonymous sign-in, from `firebase.json`).
 
 ## 2. Turn on App Check (once)
 
@@ -38,7 +45,15 @@ the current app writes (for example `voiceLanguage: "auto"`).
 1. Run all checks: `npm test && npm run test:rules`.
 2. Build the PWA: `npm run build`.
 3. Deploy: `npx firebase deploy --only firestore,remoteconfig,hosting`.
-4. Open the hosted URL. Check that the Today screen loads and an entry saves.
+
+Release builds never contain the App Check debug token: `vite.config.ts` blanks
+`VITE_APPCHECK_DEBUG_TOKEN` for production builds and fails the build if the
+token still appears in the output.
+
+On Windows, build from a path that starts with an upper-case `C:\` (for example
+in PowerShell). A lower-case `c:\` working directory can make the bundler load
+some files twice under two spellings, which breaks React (`useContext` of null)
+and the services context. 4. Open the hosted URL. Check that the Today screen loads and an entry saves.
 
 The manual GitHub workflow **Deploy** does steps 2 and 3. It needs the secrets
 listed at the top of `.github/workflows/deploy.yml`.
