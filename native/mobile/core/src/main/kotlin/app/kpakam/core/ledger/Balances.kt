@@ -9,7 +9,8 @@ import app.kpakam.core.money.sumKobo
 public data class DayTotals(
     val sales: Kobo,
     val expenses: Kobo,
-    val profit: Kobo,
+    /** Net cash: the day's `cash` lines (money in minus money out). */
+    val cash: Kobo,
     val debtCollected: Kobo,
 ) {
     public companion object {
@@ -58,7 +59,7 @@ public object Balances {
                 .filter { it.account is Account.Receivable }
                 .map { it.amount }
                 .sumKobo()
-        return DayTotals(sales, expenses, sales - expenses, collected)
+        return DayTotals(sales, expenses, list.sumOf(Account.Cash), collected)
     }
 
     /** Follows `reverses` back to the first journal that is not a reversal and returns its kind. */

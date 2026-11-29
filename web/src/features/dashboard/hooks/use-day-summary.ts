@@ -17,7 +17,7 @@ export function useDaySummary(totals: DayTotals): string | null {
       const naira = {
         sales: totals.sales / 100,
         expenses: totals.expenses / 100,
-        profit: totals.profit / 100,
+        netCash: totals.cash / 100,
         debtCollected: totals.debtCollected / 100,
         entries: totals.entries,
       };

@@ -5,7 +5,8 @@ import { customerOfAccount, type Journal } from './journal';
 export interface DayTotals {
   readonly sales: Kobo;
   readonly expenses: Kobo;
-  readonly profit: Kobo;
+  /** Net cash for the day: money in (cash sales, the paid part of credit sales, repayments) minus money out (expenses). */
+  readonly cash: Kobo;
   readonly debtCollected: Kobo;
   readonly entries: number;
 }
@@ -25,10 +26,12 @@ export function computeDayTotals(journals: readonly Journal[], lookup: readonly 
   let sales = 0;
   let expenses = 0;
   let collected = 0;
+  let cash = 0;
   for (const journal of journals) {
     const repaymentLike = isRepaymentLike(journal, byId);
     for (const { account, amountKobo } of journal.lines) {
-      if (account === 'sales') sales -= amountKobo;
+      if (account === 'cash') cash += amountKobo;
+      else if (account === 'sales') sales -= amountKobo;
       else if (account === 'expenses') expenses += amountKobo;
       else if (repaymentLike && customerOfAccount(account) !== null) collected -= amountKobo;
     }
@@ -36,7 +39,7 @@ export function computeDayTotals(journals: readonly Journal[], lookup: readonly 
   return {
     sales: asKobo(sales),
     expenses: asKobo(expenses),
-    profit: asKobo(sales - expenses),
+    cash: asKobo(cash),
     debtCollected: asKobo(collected),
     entries: journals.filter((j) => j.kind !== 'reversal').length,
   };

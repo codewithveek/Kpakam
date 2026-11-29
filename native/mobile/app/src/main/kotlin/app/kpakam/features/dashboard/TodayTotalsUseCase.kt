@@ -21,7 +21,7 @@ data class TodaySummary(val totals: DayTotals, val records: List<JournalRecord>)
     val reversed: Set<Ulid> get() = records.mapNotNull { it.journal.reverses }.toSet()
 }
 
-/** Use case: a day's sales, expenses, profit, and debt collected. One Firestore query, served from cache offline. */
+/** Use case: a day's sales, expenses, net cash, and debt collected. One Firestore query, served from cache offline. */
 @Singleton
 class TodayTotalsUseCase
     @Inject

@@ -22,9 +22,9 @@ describe('computeDayTotals', () => {
   const expense = j({ ...base, kind: 'expense', totalNaira: 300 });
   const repay = j({ ...base, kind: 'repayment', totalNaira: 4000 });
 
-  it('derives sales, expenses, profit, and debt collected', () => {
+  it('derives sales, expenses, net cash, and debt collected', () => {
     const totals = computeDayTotals([sale, credit, expense, repay]);
-    expect(totals).toEqual({ sales: 4_600_000, expenses: 30_000, profit: 4_570_000, debtCollected: 400_000, entries: 4 });
+    expect(totals).toEqual({ sales: 4_600_000, expenses: 30_000, cash: 3_970_000, debtCollected: 400_000, entries: 4 });
   });
 
   it('nets an undone repayment out of debt collected', () => {

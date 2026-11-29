@@ -69,7 +69,7 @@ describe('ledger properties', () => {
         const before = computeBalances(journals).get(CUSTOMER) ?? 0;
         const after = computeBalances([...journals, undo, redo]).get(CUSTOMER) ?? 0;
         expect(after).toBe(before);
-        expect(computeDayTotals([...journals, undo, redo]).profit).toBe(computeDayTotals(journals).profit);
+        expect(computeDayTotals([...journals, undo, redo]).cash).toBe(computeDayTotals(journals).cash);
       }),
     );
   });

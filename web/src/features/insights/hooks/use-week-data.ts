@@ -27,7 +27,7 @@ export function useWeekData() {
     const toNaira = (t: ReturnType<typeof computeDayTotals>) => ({
       sales: t.sales / 100,
       expenses: t.expenses / 100,
-      profit: t.profit / 100,
+      netCash: t.cash / 100,
       debtCollected: t.debtCollected / 100,
     });
     return {

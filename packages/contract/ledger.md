@@ -77,6 +77,8 @@ replacement keeps the original `occurredAt` and has
 - Day totals (Africa/Lagos day of `occurredAt`):
   - sales = − sum of `sales` lines
   - expenses = sum of `expenses` lines
-  - profit = sales − expenses
+  - cash = sum of `cash` lines (money in minus money out). The app shows this as
+    "Cash today", not profit: credit sales count only what was paid, and stock
+    bought counts the day it is paid for.
   - debtCollected = − sum of `receivable:*` lines from `repayment` journals,
     plus the same for reversals of repayments (so an undone repayment nets out).

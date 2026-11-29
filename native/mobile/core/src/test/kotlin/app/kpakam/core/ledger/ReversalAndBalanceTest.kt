@@ -95,12 +95,12 @@ class ReversalAndBalanceTest {
     }
 
     @Test
-    fun `day totals derive sales, expenses, profit, and debt collected`() {
+    fun `day totals derive sales, expenses, net cash, and debt collected`() {
         val expense = journal(Draft(DraftKind.EXPENSE, item = "transport", totalNaira = 1500.0, confidence = 1.0), null)
         val pay = journal(repayment)
         val journals = listOf(journal(creditSale), expense, pay)
         val totals = Balances.dayTotals(journals) { id -> journals.firstOrNull { it.id == id } }
-        assertEquals(DayTotals(Kobo(4_500_000), Kobo(150_000), Kobo(4_350_000), Kobo(400_000)), totals)
+        assertEquals(DayTotals(Kobo(4_500_000), Kobo(150_000), Kobo(3_750_000), Kobo(400_000)), totals)
     }
 
     @Test

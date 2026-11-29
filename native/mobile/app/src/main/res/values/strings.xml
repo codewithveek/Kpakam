@@ -32,7 +32,7 @@
     <string name="greeting_morning">Good morning,</string>
     <string name="greeting_afternoon">Good afternoon,</string>
     <string name="greeting_evening">Good evening,</string>
-    <string name="today_profit_today">Profit today</string>
+    <string name="today_cash_today">Cash today</string>
     <string name="today_sales">Sales</string>
     <string name="today_expenses">Expenses</string>
     <string name="today_paid_back">Paid back</string>

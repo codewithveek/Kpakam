@@ -25,7 +25,7 @@ describe('Today screen (F1, F5, F6)', () => {
 
     await user.click(within(review).getByRole('button', { name: 'Save entry' }));
     await waitFor(() => expect(screen.getByTestId('total-sales')).toHaveTextContent('₦45,000'));
-    expect(screen.getByTestId('total-profit')).toHaveTextContent('₦45,000');
+    expect(screen.getByTestId('total-cash')).toHaveTextContent('₦35,000');
     expect(fake.ledger.journals.size).toBe(1);
     expect(screen.getByTestId('pending-sync')).toBeInTheDocument();
     await waitFor(() => expect(screen.queryByRole('article', { name: 'Check and save' })).not.toBeInTheDocument());
@@ -35,7 +35,7 @@ describe('Today screen (F1, F5, F6)', () => {
     const user = userEvent.setup();
     const fake = createFakeServices({ script: { device: [{ text: SALE }] } });
     renderScreen(TodayPage, { services: fake.services });
-    await user.type(await screen.findByLabelText('What happened?'), 'sold rice');
+    await user.type(await screen.findByLabelText('What happened?'), 'sold rice to Mama Bisi');
     await user.click(screen.getByRole('button', { name: 'Send' }));
     const review = await screen.findByRole('article', { name: 'Check and save' });
 
