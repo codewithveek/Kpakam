@@ -18,31 +18,35 @@
 }
 
 /*
- * Kpakam Mono. A light grey canvas, white cards, and black as the one strong colour (primary
- * actions and the hero card). Colour is reserved for meaning: green for money in, amber for money
- * owed, red for errors. No gradients. Text on surfaces keeps at least 4.5:1 contrast.
+ * Kpakam Mono, on the brand palette (docs/brand/colors.css): an ivory canvas, white cards, and ink
+ * as the strong colour (primary actions and the hero card). Brand blue marks the logo, the Speak
+ * button, focus, and online work. Other colour is reserved for meaning: green for money in, amber
+ * for money owed, red for errors. No gradients. Text on surfaces keeps at least 4.5:1 contrast.
  */
 :root {
-  --color-bg: #ededeb;
+  --color-bg: #f5f3ee;
   --color-surface: #ffffff;
-  --color-surface-2: #f4f4f2;
-  --color-surface-3: #e8e8e5;
-  --color-border: #e3e3df;
-  --color-text: #0d0d0d;
-  --color-muted: #66665f;
-  --color-ink: #0d0d0d;
+  --color-surface-2: #f5f3ee;
+  --color-surface-3: #ebe8e0;
+  --color-border: #e7e3d9;
+  --color-text: #0d0d0f;
+  --color-muted: #64625b;
+  --color-ink: #0d0d0f;
   --color-on-ink: #ffffff;
   --color-on-ink-muted: rgb(255 255 255 / 0.66);
   --color-ink-line: rgb(255 255 255 / 0.14);
-  --color-primary: #0d0d0d;
+  --color-primary: #0d0d0f;
   --color-primary-strong: #000000;
   --color-on-primary: #ffffff;
+  --color-brand: #1e40af;
+  --color-brand-soft: #e2ebfe;
+  --color-on-brand: #ffffff;
   --color-accent: #8f5300;
   --color-accent-soft: #f7ecd9;
   --color-device: #12643a;
   --color-device-soft: #e3efe7;
-  --color-cloud: #24508f;
-  --color-cloud-soft: #e5ebf5;
+  --color-cloud: #1e40af;
+  --color-cloud-soft: #e2ebfe;
   --color-income: #12643a;
   --color-income-soft: #e2f3e7;
   --color-warn: #9a4400;
@@ -51,7 +55,7 @@
   --color-danger: #b42318;
   --color-danger-soft: #fbe8e6;
   --color-live: #e5484d;
-  --color-focus: #2563eb;
+  --color-focus: #1e40af;
   --shadow-card: 0 1px 2px rgb(13 13 13 / 0.04);
   --shadow-float: 0 10px 30px -10px rgb(13 13 13 / 0.28), 0 2px 6px rgb(13 13 13 / 0.06);
   /* Emil Kowalski's curves: strong ease-out for UI, iOS-like drawer curve for sheets. */
@@ -63,25 +67,28 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #0a0a0a;
+    --color-bg: #0d0d0f;
     --color-surface: #161616;
     --color-surface-2: #202020;
     --color-surface-3: #2a2a2a;
     --color-border: #262626;
-    --color-text: #f4f4f2;
+    --color-text: #f5f3ee;
     --color-muted: #a3a39c;
-    --color-ink: #f4f4f2;
+    --color-ink: #f5f3ee;
     --color-on-ink: #0d0d0d;
     --color-on-ink-muted: rgb(13 13 13 / 0.62);
     --color-ink-line: rgb(13 13 13 / 0.12);
-    --color-primary: #f4f4f2;
+    --color-primary: #f5f3ee;
     --color-primary-strong: #ffffff;
-    --color-on-primary: #0d0d0d;
+    --color-on-primary: #0d0d0f;
+    --color-brand: #1e40af;
+    --color-brand-soft: #141c33;
+    --color-on-brand: #ffffff;
     --color-accent: #f0b65a;
     --color-accent-soft: #33280f;
     --color-device: #7dd3a0;
     --color-device-soft: #15291d;
-    --color-cloud: #9cc0f2;
+    --color-cloud: #a9bbe3;
     --color-cloud-soft: #172235;
     --color-income: #7dd3a0;
     --color-income-soft: #11291b;
@@ -91,7 +98,7 @@
     --color-danger: #ff8f84;
     --color-danger-soft: #3a1714;
     --color-live: #ff6b6f;
-    --color-focus: #8ab4ff;
+    --color-focus: #7c92c1;
     --shadow-card: none;
     --shadow-float: 0 12px 32px -10px rgb(0 0 0 / 0.8);
     color-scheme: dark;
@@ -114,6 +121,9 @@
   --color-primary: var(--color-primary);
   --color-primary-strong: var(--color-primary-strong);
   --color-on-primary: var(--color-on-primary);
+  --color-brand: var(--color-brand);
+  --color-brand-soft: var(--color-brand-soft);
+  --color-on-brand: var(--color-on-brand);
   --color-accent: var(--color-accent);
   --color-accent-soft: var(--color-accent-soft);
   --color-device: var(--color-device);

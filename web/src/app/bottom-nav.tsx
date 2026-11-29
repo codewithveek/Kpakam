@@ -36,13 +36,13 @@ function Tab({ to, label, Icon }: { readonly to: NavPath; readonly label: string
   );
 }
 
-/** Speak sits in the middle of the bar; its icon is the one black tile, so the main action is easy to find. */
+/** Speak sits in the middle of the bar; its icon is the one brand-blue tile, so the main action is easy to find. */
 function SpeakButton() {
   const open = useAppStore((s) => s.setVoiceOpen);
   return (
     <li>
       <button type="button" onClick={() => open(true)} className={`${ITEM} text-text`}>
-        <span className="flex h-8 w-12 items-center justify-center rounded-full bg-ink text-on-ink">
+        <span className="flex h-8 w-12 items-center justify-center rounded-full bg-brand text-on-brand">
           <MicIcon width={18} height={18} />
         </span>
         <span className="font-semibold">{MESSAGES.nav.record}</span>

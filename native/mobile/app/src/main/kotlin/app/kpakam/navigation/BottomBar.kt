@@ -104,9 +104,9 @@ private fun SpeakSlot(onSpeak: () -> Unit, modifier: Modifier) {
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(width = 48.dp, height = 32.dp).clip(CircleShape).background(colors.ink),
+            modifier = Modifier.size(width = 48.dp, height = 32.dp).clip(CircleShape).background(colors.brand),
         ) {
-            Icon(Icons.Outlined.Mic, contentDescription = null, tint = colors.onInk, modifier = Modifier.size(18.dp))
+            Icon(Icons.Outlined.Mic, contentDescription = null, tint = colors.onBrand, modifier = Modifier.size(18.dp))
         }
     }
 }

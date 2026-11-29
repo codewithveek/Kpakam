@@ -1,22 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launcher icon: the Kpakam mark (same as ic_brand). -->
+<!-- Launcher icon: the Kpakam mark on an ink tile (docs/brand, icons/icon-512.png). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
   android:width="64dp"
   android:height="64dp"
   android:viewportWidth="64"
   android:viewportHeight="64">
   <path
-    android:fillColor="#0D0D0D"
-    android:pathData="M16,0h32a16,16 0,0 1,16 16v32a16,16 0,0 1,-16 16H16A16,16 0,0 1,0 48V16A16,16 0,0 1,16 0z" />
-  <path
-    android:pathData="M14,27h36M14,37h36"
-    android:strokeWidth="3.5"
-    android:strokeColor="#9A9A94"
-    android:strokeLineCap="round" />
-  <path
-    android:pathData="M21,15v34M21,33l18,-18M26.5,28l15,21"
-    android:strokeWidth="6.5"
-    android:strokeColor="#FFFFFF"
-    android:strokeLineCap="round"
-    android:strokeLineJoin="round" />
+    android:fillColor="#0D0D0F"
+    android:pathData="M14,0h36a14,14 0,0 1,14 14v36a14,14 0,0 1,-14 14H14A14,14 0,0 1,0 50V14A14,14 0,0 1,14 0z" />
+  <group android:translateX="11" android:translateY="11" android:scaleX="0.42" android:scaleY="0.42">
+    <path
+      android:fillColor="#1E40AF"
+      android:pathData="M24.32,13.11L78.38,13.11L62.07,33.51L8,33.51L24.32,13.11ZM31.13,39.81L85.19,39.81L68.88,60.19L14.81,60.19L31.13,39.81ZM92,66.49L37.94,66.49L21.62,86.89L75.69,86.89L92,66.49Z" />
+  </group>
 </vector>

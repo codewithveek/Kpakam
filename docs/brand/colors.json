@@ -1,0 +1,103 @@
+{
+  "brand": "kpakam",
+  "colors": {
+    "accent": "#1E40AF",
+    "deep": "#1C3680",
+    "muted": "#7C92C1",
+    "tint": "#E2EBFE",
+    "ink": "#0D0D0F",
+    "ivory": "#F5F3EE"
+  },
+  "contrastPairs": [
+    {
+      "foreground": "accent",
+      "background": "deep",
+      "ratio": 1.27,
+      "passesText": false
+    },
+    {
+      "foreground": "accent",
+      "background": "muted",
+      "ratio": 2.8,
+      "passesText": false
+    },
+    {
+      "foreground": "accent",
+      "background": "tint",
+      "ratio": 7.29,
+      "passesText": true
+    },
+    {
+      "foreground": "accent",
+      "background": "ink",
+      "ratio": 2.23,
+      "passesText": false
+    },
+    {
+      "foreground": "accent",
+      "background": "ivory",
+      "ratio": 7.87,
+      "passesText": true
+    },
+    {
+      "foreground": "deep",
+      "background": "muted",
+      "ratio": 3.57,
+      "passesText": false
+    },
+    {
+      "foreground": "deep",
+      "background": "tint",
+      "ratio": 9.29,
+      "passesText": true
+    },
+    {
+      "foreground": "deep",
+      "background": "ink",
+      "ratio": 1.75,
+      "passesText": false
+    },
+    {
+      "foreground": "deep",
+      "background": "ivory",
+      "ratio": 10.03,
+      "passesText": true
+    },
+    {
+      "foreground": "muted",
+      "background": "tint",
+      "ratio": 2.6,
+      "passesText": false
+    },
+    {
+      "foreground": "muted",
+      "background": "ink",
+      "ratio": 6.23,
+      "passesText": true
+    },
+    {
+      "foreground": "muted",
+      "background": "ivory",
+      "ratio": 2.81,
+      "passesText": false
+    },
+    {
+      "foreground": "tint",
+      "background": "ink",
+      "ratio": 16.22,
+      "passesText": true
+    },
+    {
+      "foreground": "tint",
+      "background": "ivory",
+      "ratio": 1.08,
+      "passesText": false
+    },
+    {
+      "foreground": "ink",
+      "background": "ivory",
+      "ratio": 17.51,
+      "passesText": true
+    }
+  ]
+}

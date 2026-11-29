@@ -1,22 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Kpakam mark (web/public/favicon.svg): a K over two ledger lines on a black tile. -->
+<!-- The Kpakam mark (docs/brand): three slanted bars in Kpakam blue. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-  android:width="64dp"
-  android:height="64dp"
-  android:viewportWidth="64"
-  android:viewportHeight="64">
-  <path
-    android:fillColor="#0D0D0D"
-    android:pathData="M16,0h32a16,16 0,0 1,16 16v32a16,16 0,0 1,-16 16H16A16,16 0,0 1,0 48V16A16,16 0,0 1,16 0z" />
-  <path
-    android:pathData="M14,27h36M14,37h36"
-    android:strokeWidth="3.5"
-    android:strokeColor="#9A9A94"
-    android:strokeLineCap="round" />
-  <path
-    android:pathData="M21,15v34M21,33l18,-18M26.5,28l15,21"
-    android:strokeWidth="6.5"
-    android:strokeColor="#FFFFFF"
-    android:strokeLineCap="round"
-    android:strokeLineJoin="round" />
+  android:width="84dp"
+  android:height="74dp"
+  android:viewportWidth="84"
+  android:viewportHeight="74">
+  <group android:translateX="-8" android:translateY="-13">
+    <path
+      android:fillColor="#1E40AF"
+      android:pathData="M24.32,13.11L78.38,13.11L62.07,33.51L8,33.51L24.32,13.11ZM31.13,39.81L85.19,39.81L68.88,60.19L14.81,60.19L31.13,39.81ZM92,66.49L37.94,66.49L21.62,86.89L75.69,86.89L92,66.49Z" />
+  </group>
 </vector>

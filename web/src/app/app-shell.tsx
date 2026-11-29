@@ -1,6 +1,7 @@
 import { Link, Outlet, useRouterState } from '@tanstack/react-router';
 import { VoiceScreen } from '@/features/quick-entry';
 import { MESSAGES } from '@/shared/messages/en';
+import { BrandMark } from '@/shared/ui/brand-mark';
 import { ToastHost } from '@/shared/ui/toast';
 import { useAppStore } from './app-store';
 import { BottomNav } from './bottom-nav';
@@ -21,7 +22,7 @@ export function AppShell() {
       </a>
       <header className="flex items-center justify-between gap-3 px-4 pb-1 pt-[calc(0.75rem+env(safe-area-inset-top))]">
         <Link to="/" aria-label={MESSAGES.appName} className="press flex h-12 w-12 items-center justify-center rounded-full border border-border bg-surface">
-          <img src="/favicon.svg" alt="" width={26} height={26} className="rounded-[8px]" />
+          <BrandMark size={24} />
         </Link>
         <StatusPill />
       </header>

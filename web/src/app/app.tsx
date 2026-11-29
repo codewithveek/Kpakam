@@ -1,6 +1,7 @@
 import { RouterProvider } from '@tanstack/react-router';
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { MESSAGES } from '@/shared/messages/en';
+import { BrandMark } from '@/shared/ui/brand-mark';
 import { Button } from '@/shared/ui/button';
 import type { BootResult } from './bootstrap';
 import { router } from './router';
@@ -24,7 +25,8 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean
 function Message({ text, retry = false }: { readonly text: string; readonly retry?: boolean }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center gap-4 p-6 text-center">
-      <p className="text-3xl font-extrabold text-primary">{MESSAGES.appName}</p>
+      <BrandMark size={56} />
+      <p className="text-3xl font-extrabold tracking-[-0.04em] text-primary">{MESSAGES.appName}</p>
       <p className="text-lg">{text}</p>
       {retry && <Button onClick={() => window.location.reload()}>{MESSAGES.setup.retry}</Button>}
     </main>
@@ -48,7 +50,7 @@ export function App() {
     import('./bootstrap').then(({ bootstrap }) => bootstrap()).then(setBoot, () => setBoot({ type: 'failed' }));
   }, []);
   let content: ReactNode;
-  if (boot === null) content = <Message text={MESSAGES.quickEntry.working} />;
+  if (boot === null) content = <Message text={MESSAGES.setup.starting} />;
   else if (boot.type === 'ready') content = <Ready services={boot.services} />;
   else if (boot.type === 'not-configured') content = <Message text={MESSAGES.setup.notConfigured} />;
   else content = <Message text={boot.type === 'needs-network' ? MESSAGES.setup.needsNetwork : MESSAGES.errors.generic} retry />;

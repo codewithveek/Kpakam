@@ -48,18 +48,21 @@ data class KpakamColors(
     val dangerSoft: Color,
     val live: Color,
     val scrim: Color,
+    /** Kpakam blue (docs/brand): the mark and the Speak tile. */
+    val brand: Color,
+    val onBrand: Color,
 )
 
 private val LightPalette =
     KpakamColors(
-        bg = Color(0xFFEDEDEB),
+        bg = Color(0xFFF5F3EE),
         surface = Color(0xFFFFFFFF),
-        surface2 = Color(0xFFF4F4F2),
-        surface3 = Color(0xFFE8E8E5),
-        border = Color(0xFFE3E3DF),
-        text = Color(0xFF0D0D0D),
-        muted = Color(0xFF66665F),
-        ink = Color(0xFF0D0D0D),
+        surface2 = Color(0xFFF5F3EE),
+        surface3 = Color(0xFFEBE8E0),
+        border = Color(0xFFE7E3D9),
+        text = Color(0xFF0D0D0F),
+        muted = Color(0xFF64625B),
+        ink = Color(0xFF0D0D0F),
         onInk = Color(0xFFFFFFFF),
         onInkMuted = Color(0xA8FFFFFF),
         inkLine = Color(0x24FFFFFF),
@@ -74,18 +77,20 @@ private val LightPalette =
         dangerSoft = Color(0xFFFBE8E6),
         live = Color(0xFFE5484D),
         scrim = Color(0x660D0D0D),
+        brand = Color(0xFF1E40AF),
+        onBrand = Color(0xFFFFFFFF),
     )
 
 private val DarkPalette =
     KpakamColors(
-        bg = Color(0xFF0A0A0A),
+        bg = Color(0xFF0D0D0F),
         surface = Color(0xFF161616),
         surface2 = Color(0xFF202020),
         surface3 = Color(0xFF2A2A2A),
         border = Color(0xFF262626),
-        text = Color(0xFFF4F4F2),
+        text = Color(0xFFF5F3EE),
         muted = Color(0xFFA3A39C),
-        ink = Color(0xFFF4F4F2),
+        ink = Color(0xFFF5F3EE),
         onInk = Color(0xFF0D0D0D),
         onInkMuted = Color(0x9E0D0D0D),
         inkLine = Color(0x1F0D0D0D),
@@ -100,6 +105,8 @@ private val DarkPalette =
         dangerSoft = Color(0xFF3A1714),
         live = Color(0xFFFF6B6F),
         scrim = Color(0x99000000),
+        brand = Color(0xFF1E40AF),
+        onBrand = Color(0xFFFFFFFF),
     )
 
 private val LocalKpakamColors = staticCompositionLocalOf { LightPalette }
