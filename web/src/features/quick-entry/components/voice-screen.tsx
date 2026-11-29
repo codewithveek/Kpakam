@@ -75,6 +75,17 @@ function WordsBody({ state, words, setWords }: { readonly state: VoiceState; rea
       </p>
     );
   }
+  if (state.type === 'sent' && state.words !== null)
+    return (
+      <>
+        <p className="text-[24px] font-semibold leading-snug tracking-[-0.02em]" data-testid="voice-heard">
+          {state.words}
+        </p>
+        <p role="status" className="text-[15px] font-medium text-muted">
+          {state.message}
+        </p>
+      </>
+    );
   if (state.type === 'sent' || state.type === 'error')
     return (
       <p role={state.type === 'error' ? 'alert' : 'status'} className="text-[20px] font-semibold leading-snug">
@@ -84,7 +95,7 @@ function WordsBody({ state, words, setWords }: { readonly state: VoiceState; rea
   return (
     <p className="flex items-center gap-3 text-[17px] text-muted">
       <span aria-hidden="true" className="spinner h-5 w-5 rounded-full border-2 border-text border-t-transparent" />
-      {MESSAGES.quickEntry.working}
+      {V.reading}
     </p>
   );
 }
@@ -157,11 +168,13 @@ function useVoiceLifecycle(voice: ReturnType<typeof useVoiceEntry>, close: () =>
     started.current = true;
     void start();
   }, [start]);
+  // With the heard words on screen the trader reads them and closes; a plain "sent" note closes itself.
+  const heard = state.type === 'sent' && state.words !== null;
   useEffect(() => {
-    if (state.type !== 'sent') return undefined;
+    if (state.type !== 'sent' || heard) return undefined;
     const timer = setTimeout(close, AUTO_CLOSE_MS);
     return () => clearTimeout(timer);
-  }, [state.type, close]);
+  }, [state.type, heard, close]);
 }
 
 /** F8: the full-screen voice screen (live words, sound wave, timer, then check and read). */

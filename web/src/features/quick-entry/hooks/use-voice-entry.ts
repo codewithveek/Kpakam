@@ -6,6 +6,7 @@ import { isMixedSpeech, routeSpeech } from '@/inference/domain/route-decision';
 import { closeStream, MAX_CLIP_MS, openMeterStream, startRecording, type AudioClip, type Recording } from '@/platform/recorder';
 import type { LocalHearing, LocalTranscription } from '@/platform/speech';
 import { MESSAGES } from '@/shared/messages/en';
+import { spokenNumbersToDigits } from '@/shared/text/spoken-numbers';
 
 /** Where the voice screen is. */
 export type VoiceState =
@@ -13,7 +14,8 @@ export type VoiceState =
   | { readonly type: 'listening'; readonly live: boolean; readonly startedAt: number; readonly partial: string }
   | { readonly type: 'processing' }
   | { readonly type: 'review'; readonly words: string; readonly seconds: number }
-  | { readonly type: 'sent'; readonly message: string }
+  /** The clip was sent. `words` is what Kpakam heard, once it was read (null while it waits). */
+  | { readonly type: 'sent'; readonly message: string; readonly words: string | null }
   | { readonly type: 'error'; readonly message: string };
 
 interface Session {
@@ -31,11 +33,16 @@ function stopSession(session: Session | null): void {
   closeStream(session?.meter ?? null);
 }
 
-/** Sends a clip to be read online (or later, offline) and returns what to tell the trader. */
-async function submitClip(queue: Services['queue'], clip: { audio: AudioClip; mixedHeard: boolean }): Promise<string> {
+/**
+ * Sends a clip to be read online (or later, offline). Returns what to tell the trader and, when it was
+ * read straight away, the words Kpakam heard (amounts as digits).
+ */
+async function submitClip(queue: Services['queue'], clip: { audio: AudioClip; mixedHeard: boolean }): Promise<{ message: string; words: string | null }> {
   const job = await queue.submit({ type: 'audio', blob: clip.audio.blob, mimeType: clip.audio.mimeType, mixedHeard: clip.mixedHeard });
-  if (job.state === 'queued') return MESSAGES.voice.queued;
-  return clip.mixedHeard ? MESSAGES.voice.mixed : MESSAGES.voice.sent;
+  if (job.state === 'queued') return { message: MESSAGES.voice.queued, words: null };
+  const transcript = job.state === 'succeeded' ? (job.output?.response.transcript ?? null) : null;
+  if (transcript !== null && transcript !== '') return { message: MESSAGES.voice.readDone, words: spokenNumbersToDigits(transcript) };
+  return { message: clip.mixedHeard ? MESSAGES.voice.mixed : MESSAGES.voice.sent, words: null };
 }
 
 /** Best-effort parallel recording: if the microphone is busy or refused, the phone's words are used alone. */
@@ -59,7 +66,7 @@ function useLocalListening(deps: { setState: SetState; sessionRef: SessionRef; s
       const mixed = voiceLanguage === 'auto' && heardMixed(heard, remoteConfig.values().languageThreshold);
       recording?.stop();
       const audio = recording === null ? null : await recording.done;
-      if (mixed && audio !== null) setState({ type: 'sent', message: await submitClip(queue, { audio, mixedHeard: true }) });
+      if (mixed && audio !== null) setState({ type: 'sent', ...(await submitClip(queue, { audio, mixedHeard: true })) });
       else if (heard.transcript !== '')
         setState({ type: 'review', words: heard.transcript, seconds: Math.max(0, Math.floor((Date.now() - startedAt) / 1000)) });
       else setState({ type: 'error', message: MESSAGES.voice.nothingHeard });
@@ -105,7 +112,7 @@ function useClipRecording(deps: { setState: SetState; sessionRef: SessionRef; se
     const audio = await started.recording.done;
     setStream(null);
     setState({ type: 'processing' });
-    setState({ type: 'sent', message: await submitClip(queue, { audio, mixedHeard: false }) });
+    setState({ type: 'sent', ...(await submitClip(queue, { audio, mixedHeard: false })) });
   }, [queue, setState, sessionRef, setStream]);
 }
 
