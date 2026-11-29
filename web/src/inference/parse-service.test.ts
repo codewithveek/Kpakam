@@ -56,9 +56,27 @@ describe('parse service', () => {
 
   it('retries on device with the validation errors, then succeeds', async () => {
     const { service, calls } = setup({ device: [{ text: BAD }, { text: GOOD }] });
-    const outcome = await service.parseText('Tunde paid 5k', OPTS);
+    const outcome = await service.parseText('sold rice 45k', OPTS);
     expect(outcome.type).toBe('drafts');
     expect(calls[1]?.request.prompt).toContain('customerName is required');
+  });
+
+  it('sends a phone draft with numbers that are not in the note to the cloud (number check)', async () => {
+    const wrong = JSON.stringify({
+      drafts: [{ kind: 'credit_sale', item: 'rice', totalNaira: 13500, paidNaira: 10000, customerName: 'Mama Bisi', confidence: 0.9 }],
+      needsClarification: null,
+    });
+    const right = JSON.stringify({
+      drafts: [
+        { kind: 'credit_sale', item: 'rice', quantity: 3, unit: 'bags', totalNaira: 45000, paidNaira: 35000, customerName: 'Mama Bisi', confidence: 0.9 },
+      ],
+      needsClarification: null,
+    });
+    const { service, calls } = setup({ device: [{ text: wrong }, { text: wrong }], cloud: [{ text: right }] });
+    const outcome = await service.parseText('sold 3 bags of rice 45k, Mama Bisi owes 10k', OPTS);
+    expect(calls.map((c) => c.target)).toEqual(['device', 'device', 'cloud']);
+    expect(calls[1]?.request.prompt).toContain('is not an amount in the note');
+    expect(outcome.type === 'drafts' && outcome.output).toMatchObject({ source: 'in_cloud', reason: 'VALIDATION_ESCALATION' });
   });
 
   it('escalates to the cloud after two invalid device outputs', async () => {
@@ -90,7 +108,7 @@ describe('parse service', () => {
 
   it('parses Pidgin on device with low confidence when offline', async () => {
     const { service } = setup({ device: [{ text: GOOD }] }, { online: false });
-    const outcome = await service.parseText('Mama Nkechi don pay the 3k wey she dey owe', OPTS);
+    const outcome = await service.parseText('Mama Nkechi don pay 45k for the rice wey she dey owe', OPTS);
     expect(outcome.type === 'drafts' && outcome.output.confidence).toBe('low');
   });
 

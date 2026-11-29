@@ -69,14 +69,31 @@ function gate(reports: Record<string, EvalReport>): boolean {
 
 async function main(): Promise<void> {
   const { values } = parseArgs({
-    options: { set: { type: 'string', default: 'all' }, limit: { type: 'string' }, 'update-baseline': { type: 'boolean', default: false } },
+    options: {
+      set: { type: 'string', default: 'all' },
+      limit: { type: 'string' },
+      'update-baseline': { type: 'boolean', default: false },
+      // Free-tier projects have a low requests-per-minute limit: space calls out (e.g. --pace-ms 4500).
+      'pace-ms': { type: 'string', default: '0' },
+    },
   });
   const app = initFirebase();
-  const client = createFirebaseInferenceClient({
+  const raw = createFirebaseInferenceClient({
     app,
     cloudModelName: () => process.env['CLOUD_MODEL_NAME'] ?? DEFAULT_CONFIG.cloudModelName,
     useLimitedUseAppCheckTokens: false,
   });
+  const paceMs = Number(values['pace-ms']);
+  let last = 0;
+  const client: typeof raw = {
+    ...raw,
+    generate: async (...args) => {
+      const wait = last + paceMs - Date.now();
+      if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+      last = Date.now();
+      return raw.generate(...args);
+    },
+  };
   const prompt = parsePromptFile(readFileSync(join(CONTRACT, `prompts/${DEFAULT_CONFIG.promptVersionParse}.md`), 'utf8'));
   const sets = values.set === 'all' ? ['en', 'pcm'] : [values.set];
   const reports: Record<string, EvalReport> = {};

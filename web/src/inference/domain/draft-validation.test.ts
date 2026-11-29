@@ -15,6 +15,15 @@ describe('validateDraftOutput', () => {
     expect(result.value.transcript).toBeNull();
   });
 
+  it('treats "None" and similar words from small models as empty', () => {
+    const raw = JSON.stringify({
+      drafts: [{ kind: 'expense', item: 'transport', quantity: null, unit: 'None', totalNaira: 1500, confidence: 0.9 }],
+      needsClarification: null,
+    });
+    const result = validateDraftOutput(raw);
+    expect(result.ok && result.value.drafts[0]?.unit).toBeNull();
+  });
+
   it('accepts fenced JSON from small models', () => {
     expect(validateDraftOutput(`\`\`\`json\n${JSON.stringify(good)}\n\`\`\``).ok).toBe(true);
     expect(stripCodeFences('  {"a":1} ')).toBe('{"a":1}');

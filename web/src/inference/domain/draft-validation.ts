@@ -5,10 +5,13 @@ import { draftResponseSchema, type Draft, type DraftResponse } from './draft';
 /** Human-readable problems, fed back to the model on retry. */
 export type ValidationErrors = readonly string[];
 
+/** Words small models write instead of leaving a field empty ("unit": "None"). */
+const EMPTY_WORDS = new Set(['none', 'null', 'nil', 'n/a', 'na', '-', 'undefined', 'unknown']);
+
 function cleanText(value: string | null | undefined): string | null {
   if (value === null || value === undefined) return null;
   const trimmed = value.replace(/\s+/g, ' ').trim();
-  return trimmed === '' ? null : trimmed;
+  return trimmed === '' || EMPTY_WORDS.has(trimmed.toLowerCase()) ? null : trimmed;
 }
 
 /** Removes Markdown code fences that small models sometimes add. */

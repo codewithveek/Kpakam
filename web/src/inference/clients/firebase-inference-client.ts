@@ -48,8 +48,9 @@ export function toInferenceError(error: unknown): InferenceError {
   const code = errorCode(error);
   const message = error instanceof Error ? error.message : String(error);
   if (code === 'api-not-enabled' || code === 'unsupported' || /on-device|LanguageModel/i.test(message)) return { type: 'DeviceModelUnavailable' };
-  if (code === 'fetch-error' || /network|failed to fetch/i.test(message)) return { type: 'Offline' };
+  // The SDK reports an HTTP 429 as code "fetch-error" too, so check quota before "offline".
   if (/429|quota|RESOURCE_EXHAUSTED/i.test(message)) return { type: 'QuotaExceeded' };
+  if (code === 'fetch-error' || /network|failed to fetch/i.test(message)) return { type: 'Offline' };
   if (/block|safety/i.test(message)) return { type: 'Blocked', message };
   return { type: 'CloudFailed', message: message.slice(0, 200) };
 }

@@ -1,6 +1,7 @@
 import { err, ok, type Result } from '@/shared/result';
 import type { AiEventRecord, AiEventSink } from './ai-event';
 import type { InferenceClient, InferenceError, InferenceRequest, InferenceSourceKind } from './clients/inference-client';
+import { amountProblems } from './domain/amount-grounding';
 import { validateDraftOutput } from './domain/draft-validation';
 import { scoreLanguage } from './domain/language-score';
 import { buildMediaPrompt, buildParsePrompt, buildRetryPrompt, type PromptVersion } from './domain/prompt-builder';
@@ -79,10 +80,15 @@ function queueReasonFor(error: InferenceError): QueueReason | null {
   return error.type === 'QuotaExceeded' ? 'RATE_LIMITED' : null;
 }
 
-/** Validates one output. Returns drafts when valid, or the problems for the retry prompt. */
-function check(run: Run, result: { text: string; source: InferenceSourceKind; attempt: number }): Result<ParseOutcome, readonly string[]> {
+/**
+ * Validates one output. Returns drafts when valid, or the problems for the retry prompt.
+ * With `note` (phone runs on typed notes), the amounts must also come from the note (number check).
+ */
+function check(run: Run, result: { text: string; source: InferenceSourceKind; attempt: number; note?: string }): Result<ParseOutcome, readonly string[]> {
   const validated = validateDraftOutput(result.text);
   if (!validated.ok) return err(validated.error);
+  const ungrounded = result.note === undefined ? [] : amountProblems(validated.value.drafts, result.note);
+  if (ungrounded.length > 0) return err(ungrounded);
   log(run, { source: result.source, valid: true, attempts: result.attempt, escalated: run.decision.reason === 'VALIDATION_ESCALATION' });
   const { reason, confidence } = run.decision;
   return ok({ type: 'drafts', output: { response: validated.value, source: result.source, reason, confidence, promptVersion: run.promptVersion } });
@@ -111,12 +117,12 @@ async function runCloud(run: Run, requests: Requests): Promise<ParseOutcome> {
 }
 
 /** Device: one call, one retry with errors, then escalate to the cloud or queue (routing.md). */
-async function runDevice(run: Run, input: { requests: Requests; env: EnvironmentSnapshot }): Promise<ParseOutcome> {
+async function runDevice(run: Run, input: { requests: Requests; env: EnvironmentSnapshot; note?: string }): Promise<ParseOutcome> {
   let request = input.requests.first;
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     const result = await run.deps.client.generate('device', request);
     if (!result.ok) break;
-    const checked = check(run, { text: result.value.text, source: 'on_device', attempt });
+    const checked = check(run, { text: result.value.text, source: 'on_device', attempt, ...(input.note === undefined ? {} : { note: input.note }) });
     if (checked.ok) return checked.value;
     request = input.requests.retry(result.value.text, checked.error);
   }
@@ -187,7 +193,7 @@ async function parseText(deps: ParseServiceDeps, input: { text: string; options:
   const run = startRun(deps, { decision, task: 'parse_text', promptVersion: deps.prompts.parse.id, queuedMs: options.queuedMs });
   if (decision.target === 'queue' && decision.queueReason !== null) return queued(run, decision.queueReason);
   const requests = textRequests(deps.prompts, text);
-  return decision.target === 'device' ? runDevice(run, { requests, env }) : runCloud(run, requests);
+  return decision.target === 'device' ? runDevice(run, { requests, env, note: text }) : runCloud(run, requests);
 }
 
 /** Parses a receipt photo (S1) or a voice clip (F8) in the cloud; voice also returns the transcript. */

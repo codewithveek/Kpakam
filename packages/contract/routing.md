@@ -8,17 +8,17 @@ and both implementations in the same pull request.
 
 Inputs (`signals`):
 
-| Field           | Type                                                            | Meaning                                          |
-| --------------- | --------------------------------------------------------------- | ------------------------------------------------ |
-| `task`          | `parse_text` \| `parse_image` \| `summary` \| `insights`        | What the job does                                |
-| `chars`         | integer                                                         | Length of the text input (0 for images)          |
-| `languageScore` | number 0–1                                                      | Pidgin/Yoruba score from `language-lexicon.json` |
-| `online`        | boolean                                                         | Device has a working connection                  |
-| `cloudEnabled`  | boolean                                                         | Remote Config `cloud_enabled` kill switch        |
-| `dataSaver`     | boolean                                                         | Trader's data-saver switch                       |
-| `approved`      | boolean                                                         | Trader tapped "Send now" for this job            |
-| `deviceModel`   | `available` \| `downloadable` \| `downloading` \| `unavailable` | On-device model state                            |
-| `battery`       | `{ level, charging }` \| `null`                                 | `null` when the Battery API is missing           |
+| Field           | Type                                                                   | Meaning                                          |
+| --------------- | ---------------------------------------------------------------------- | ------------------------------------------------ |
+| `task`          | `parse_text` \| `parse_image` \| `summary` \| `reminder` \| `insights` | What the job does                                |
+| `chars`         | integer                                                                | Length of the text input (0 for images)          |
+| `languageScore` | number 0–1                                                             | Pidgin/Yoruba score from `language-lexicon.json` |
+| `online`        | boolean                                                                | Device has a working connection                  |
+| `cloudEnabled`  | boolean                                                                | Remote Config `cloud_enabled` kill switch        |
+| `dataSaver`     | boolean                                                                | Trader's data-saver switch                       |
+| `approved`      | boolean                                                                | Trader tapped "Send now" for this job            |
+| `deviceModel`   | `available` \| `downloadable` \| `downloading` \| `unavailable`        | On-device model state                            |
+| `battery`       | `{ level, charging }` \| `null`                                        | `null` when the Battery API is missing           |
 
 Config: `route_max_device_chars`, `route_language_threshold`,
 `route_min_battery` from Remote Config. Cases use the bundled defaults unless
@@ -56,7 +56,20 @@ always runs on mobile data.
 ## Escalation (not part of the pure router)
 
 After a device run, the output is validated. Invalid → retry once on device
-with the errors in the prompt. Invalid again → cloud (`VALIDATION_ESCALATION`)
+with the errors in the prompt.
+
+For typed notes, validation on the device also includes a **note check**, because a
+small model can return valid JSON that is still wrong:
+
+- every `totalNaira` is an amount written in the note (`45k` = 45000) or a quantity
+  times one; for a credit sale, the paid or the owed amount is one too;
+- every amount of ₦50 or more in the note is used by some draft (so "owes 10k" is
+  not dropped);
+- every `item` and `customerName` appears in the note (no invented entries).
+
+Notes with no digits skip the amount rules. Problems go into the retry prompt; a
+second failure escalates as above. Web: `web/src/inference/domain/amount-grounding.ts`.
+Android: not yet (follow-up). Invalid again → cloud (`VALIDATION_ESCALATION`)
 if `cloudReachable`, else queue (`cloudBlockedReason`). A queued job is routed
 again when it drains.
 
