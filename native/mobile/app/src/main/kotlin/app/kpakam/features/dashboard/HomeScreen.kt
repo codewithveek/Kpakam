@@ -105,7 +105,10 @@ private fun greeting(hour: Int): String =
         },
     )
 
-/** F5: the one black card. Net cash (money in minus money out) is the single big number; sales, expenses, and paid back sit below. */
+/**
+ * F5: the one black card. Net cash (money in minus money out) is the single big number;
+ * sales, expenses, and paid back sit below.
+ */
 @Composable
 private fun CashCard(totals: DayTotals, modifier: Modifier) {
     val colors = Kpakam.colors
