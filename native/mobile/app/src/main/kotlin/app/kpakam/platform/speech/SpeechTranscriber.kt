@@ -32,7 +32,7 @@ sealed interface TranscriptResult {
 /** Turns English speech into text with the on-device recogniser (SPEECH_DEVICE). */
 interface SpeechTranscriber {
     /**
-     * Listens for up to 30 seconds and returns the transcript. With a [shared] capture (Android 13+),
+     * Listens for up to 60 seconds and returns the transcript. With a [shared] capture (Android 13+),
      * the recogniser reads the app's own microphone audio, so the same audio is also kept as a clip.
      * [onPartial] receives the words heard so far, live, while the trader speaks.
      */
@@ -159,6 +159,6 @@ class AndroidSpeechTranscriber
         }
 
         private companion object {
-            const val MAX_LISTEN_MS = 30_000L
+            const val MAX_LISTEN_MS = 60_000L
         }
     }

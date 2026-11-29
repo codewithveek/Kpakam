@@ -17,7 +17,7 @@ data class VoiceClip(val path: String, val mimeType: String, val sizeBytes: Long
 
 /** Records a short, compressed clip for the cloud model (SPEECH_CLOUD). */
 interface VoiceRecorder {
-    /** Starts recording to a new file named [name]. [onLimit] runs when 30 seconds pass. Returns `false` on failure. */
+    /** Starts recording to a new file named [name]. [onLimit] runs when 60 seconds pass. Returns `false` on failure. */
     fun start(name: String, onLimit: () -> Unit): Boolean
 
     /** Stops recording and returns the clip, or `null` when nothing usable was recorded. */
@@ -129,7 +129,7 @@ class AndroidVoiceRecorder
         private companion object {
             const val SAMPLE_RATE = 16_000
             const val BIT_RATE = 16_000
-            const val MAX_DURATION_MS = 30_000
+            const val MAX_DURATION_MS = 60_000
             const val METER_MS = 50L
         }
     }

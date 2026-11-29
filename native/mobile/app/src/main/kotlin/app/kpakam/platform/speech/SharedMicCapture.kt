@@ -149,7 +149,7 @@ class PipedCapture private constructor(
         const val SAMPLE_RATE = 16_000
         private const val BIT_RATE = 24_000
         private const val CHUNK_BYTES = 3_200 // 100 ms of 16 kHz, 16-bit mono
-        private const val MAX_BYTES = SAMPLE_RATE * 2L * 30 // 30 seconds
+        private const val MAX_BYTES = SAMPLE_RATE * 2L * 60 // 60 seconds
         private const val MIME_TYPE = "audio/aac"
 
         /** Opens the mic and starts capturing. The caller already holds RECORD_AUDIO. */

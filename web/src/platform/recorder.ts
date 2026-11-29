@@ -15,8 +15,8 @@ export interface Recording {
 export type RecorderError = 'MIC_DENIED' | 'UNSUPPORTED';
 
 const PREFERRED_TYPES = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus', 'audio/webm'];
-/** PRD F8: clips are capped at 30 s so they stay small on mobile data. */
-export const MAX_CLIP_MS = 30_000;
+/** PRD F8: clips are capped at 60 s (about 150-200 KB of Opus) so they stay small on mobile data. */
+export const MAX_CLIP_MS = 60_000;
 const BITS_PER_SECOND = 24_000;
 
 function pickMimeType(): string | null {
@@ -25,7 +25,7 @@ function pickMimeType(): string | null {
 }
 
 /**
- * Records Opus audio (WebM in Chrome) for cloud transcription, capped at 30 s
+ * Records Opus audio (WebM in Chrome) for cloud transcription, capped at 60 s
  * (about 90 KB at 24 kbps).
  */
 export async function startRecording(): Promise<{ ok: true; recording: Recording } | { ok: false; error: RecorderError }> {

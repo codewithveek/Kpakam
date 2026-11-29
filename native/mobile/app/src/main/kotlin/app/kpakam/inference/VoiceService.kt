@@ -109,7 +109,7 @@ class VoiceService
         /** Stops recording and deletes the clip without sending it. */
         fun cancelRecording() = recorder.cancel()
 
-        /** Starts recording a clip for the cloud model. [onLimit] runs at 30 seconds. */
+        /** Starts recording a clip for the cloud model. [onLimit] runs at 60 seconds. */
         fun startRecording(onLimit: () -> Unit): Boolean = recorder.start(ids.next().value, onLimit)
 
         /** Stops recording and sends the clip (cloud) or saves it (queue), as [decision] says. */
