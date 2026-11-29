@@ -1,4 +1,5 @@
 import type { LocalSpeechState } from '@/inference/domain/route-decision';
+import { spokenNumbersToDigits } from '@/shared/text/spoken-numbers';
 
 /** Minimal typing of Chrome's Web Speech API with on-device recognition (Chrome 139+). */
 interface SpeechRecognitionResultLike {
@@ -56,11 +57,13 @@ export interface SpeechAdapter {
   startLocal(onPartial: (text: string) => void): LocalTranscription | null;
 }
 
+/** The words heard so far, with spoken amounts written as digits ("five thousand" → "5,000"). */
 function joinResults(results: ArrayLike<SpeechRecognitionResultLike>): string {
-  return Array.from(results, (result) => result[0].transcript)
+  const words = Array.from(results, (result) => result[0].transcript)
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();
+  return spokenNumbersToDigits(words);
 }
 
 /** Average confidence of the results; null when the browser reports none (0 means "not given"). */
