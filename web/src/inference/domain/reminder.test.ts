@@ -20,6 +20,12 @@ describe('debt reminders', () => {
     expect(checkReminder('[Name], a friendly reminder about the ₦5,000 still on your account.', '₦5,000')).toContain('{name},');
   });
 
+  it('drops emojis the model adds', () => {
+    expect(checkReminder('Mama Bisi... {name}, how are you doing? 😊 Just a reminder about the ₦30,000.', '₦30,000')).toBe(
+      'Mama Bisi... {name}, how are you doing? Just a reminder about the ₦30,000.',
+    );
+  });
+
   it('keeps kobo amounts intact', () => {
     expect(checkReminder('Hello {name}, ₦12.35 is still on your account with me.', '₦12.35')).not.toBeNull();
   });

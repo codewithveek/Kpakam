@@ -34,6 +34,8 @@ export function checkReminder(text: string, owed: string): string | null {
     .trim()
     .replace(/^["“]|["”]$/g, '')
     .replace(/[{[]\s*(?:customer'?s?\s*)?name\s*[}\]]/gi, NAME_SLOT)
+    // The prompt asks for no emojis; small models add them anyway.
+    .replace(/\s*\p{Extended_Pictographic}️?/gu, '')
     .trim();
   if (message.length < 20 || message.length > 400) return null;
   if (!message.includes(NAME_SLOT) || !message.includes(owed)) return null;
