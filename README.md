@@ -23,9 +23,9 @@ Gemini Nano on the phone when it can, Gemini in the cloud when it must.
 ## Why speaking matters as much as typing
 
 About 4 in 10 Nigerian adults can't read and write (adult literacy 60.9%, and 56%
-for women: NBS General Household Survey-Panel, 2023/24). Many traders can say a
-sale but can't spell it. So Kpakam treats speech as a first-class way in, not an
-extra: type if you can, speak if you'd rather, or if you can't spell. Spoken
+for women: NBS General Household Survey-Panel, 2023/24). For many traders,
+saying a sale is easier than writing it. So Kpakam treats speech as a first-class
+way in, not an extra: type it or say it, whichever you prefer. Spoken
 amounts are written as digits ("ninety-five thousand" becomes 95,000), the words
 Kpakam heard are shown back, and a wrong word is fixed by saying it again.
 
