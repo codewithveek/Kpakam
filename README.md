@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-<p align="center"><strong><a href="https://kpakam-app.web.app">Open the live app → kpakam-app.web.app</a></strong></p>
+<p align="center"><strong><a href="https://kpakam-app.web.app">Open the live app → kpakam-app.web.app</a></strong> · <a href="https://github.com/codewithveek/Kpakam/releases/download/android-test-build/kpakam-test.apk">Android test APK</a></p>
 
 # Kpakam
 
@@ -84,6 +84,12 @@ Then try these:
 
 **Hosted app:** [kpakam-app.web.app](https://kpakam-app.web.app) (Firebase Hosting,
 App Check with reCAPTCHA Enterprise, real Gemini calls).
+
+**Android test build:** [kpakam-test.apk](https://github.com/codewithveek/Kpakam/releases/download/android-test-build/kpakam-test.apk)
+(debug build from the [Android test build](.github/workflows/android-test-build.yml) workflow;
+allow "Install unknown apps" to sideload). Gemini Nano runs on phones with AICore,
+such as Pixel 9 and later or Galaxy S24 and later; other phones use Gemini in the
+cloud, and the badge says so.
 
 ## Repository layout
 
