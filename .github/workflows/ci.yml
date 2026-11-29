@@ -144,7 +144,7 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Contract tests, unit tests, ktlint, detekt, debug build
         run: ./gradlew --no-daemon :core:test :app:testDebugUnitTest ktlintCheck detekt :app:assembleDebug
       - uses: actions/upload-artifact@v5
