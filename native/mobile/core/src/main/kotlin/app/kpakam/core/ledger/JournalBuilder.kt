@@ -155,7 +155,7 @@ public object JournalBuilder {
         val lower = unit.lowercase()
         return when {
             lower in invariantUnits -> unit
-            lower.endsWith("ies") -> unit.dropLast(3) + "y"
+            lower.endsWith("ies") -> unit.dropLast("ies".length) + "y"
             Regex("(x|z|ch|sh)es$").containsMatchIn(lower) -> unit.dropLast(2)
             lower.endsWith("s") && !lower.endsWith("ss") -> unit.dropLast(1)
             else -> unit

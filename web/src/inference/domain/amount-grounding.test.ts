@@ -64,6 +64,13 @@ describe('number check', () => {
     expect(amountProblems([right], 'sold 3 bags of rice 60k each, Mama Bisi paid 150k')).toEqual([]);
   });
 
+  it('flags a credit sale that paid the wrong amount, or with amounts from nowhere', () => {
+    const wrongPaid = draft({ kind: 'credit_sale', quantity: 3, unit: 'bags', totalNaira: 180000, paidNaira: 30000, customerName: 'Mama Bisi' });
+    expect(amountProblems([wrongPaid], 'sold 3 bags of rice 60k each, Mama Bisi paid 150k')[0]).toContain('150000 was paid');
+    const noRoles = draft({ kind: 'credit_sale', totalNaira: 45000, paidNaira: 12345, customerName: 'Bisi' });
+    expect(amountProblems([noRoles], 'Bisi rice 45k, 10k').some((p) => p.includes('neither paidNaira'))).toBe(true);
+  });
+
   it('accepts names and items the way the note writes them', () => {
     expect(amountProblems([draft({ item: 'tins of milk', quantity: 2, totalNaira: 2000 })], 'sold 2 tins of milk 2000')).toEqual([]);
     expect(amountProblems([draft({ kind: 'repayment', item: null, totalNaira: 5000, customerName: 'Mama Bisi' })], 'Mama Bisi don pay 5k')).toEqual([]);
