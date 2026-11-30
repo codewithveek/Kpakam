@@ -33,7 +33,13 @@ function RecorderCard({ state, stream, maxSeconds }: { readonly state: VoiceStat
         className={`inline-flex min-h-8 items-center gap-2 rounded-full px-3 text-[13px] font-semibold ${listening ? 'bg-danger-soft text-danger' : 'bg-surface-2 text-muted'}`}
       >
         <span aria-hidden="true" className={`h-2 w-2 rounded-full ${listening ? 'animate-pulse bg-live motion-reduce:animate-none' : 'bg-muted'}`} />
-        {listening ? V.listeningStatus : state.type === 'review' ? V.heardStatus : state.type === 'processing' ? V.preparing : V.title}
+        {listening
+          ? V.listeningStatus
+          : state.type === 'review' || state.type === 'reading'
+            ? V.heardStatus
+            : state.type === 'processing'
+              ? V.preparing
+              : V.title}
       </p>
       <Soundwave stream={stream} active={listening} className="w-full" />
       <p className="amount display text-[52px] font-semibold" aria-live="off">
@@ -92,10 +98,15 @@ function WordsBody({ state, words, setWords }: { readonly state: VoiceState; rea
         {state.message}
       </p>
     );
+  return <Waiting reading={state.type === 'reading'} />;
+}
+
+/** Before listening ("getting the microphone ready") or after it ("reading your voice note"). */
+function Waiting({ reading }: { readonly reading: boolean }) {
   return (
     <p className="flex items-center gap-3 text-[17px] text-muted">
       <span aria-hidden="true" className="spinner h-5 w-5 rounded-full border-2 border-text border-t-transparent" />
-      {V.reading}
+      {reading ? V.reading : V.preparing}
     </p>
   );
 }
@@ -123,7 +134,7 @@ interface ActionsProps {
 }
 
 function Actions({ state, words, onFinish, onAgain, onRead, onClose }: ActionsProps) {
-  if (state.type === 'listening' || state.type === 'processing') {
+  if (state.type === 'listening' || state.type === 'processing' || state.type === 'reading') {
     return (
       <div className="grid grid-cols-2 gap-3">
         <Button variant="secondary" size="lg" onClick={onClose}>

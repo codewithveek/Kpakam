@@ -13,6 +13,8 @@ export type VoiceState =
   | { readonly type: 'idle' }
   | { readonly type: 'listening'; readonly live: boolean; readonly startedAt: number; readonly partial: string }
   | { readonly type: 'processing' }
+  /** Listening is over; the voice note is being read. */
+  | { readonly type: 'reading' }
   | { readonly type: 'review'; readonly words: string; readonly seconds: number }
   /** The clip was sent. `words` is what Kpakam heard, once it was read (null while it waits). */
   | { readonly type: 'sent'; readonly message: string; readonly words: string | null }
@@ -84,7 +86,7 @@ function useLocalListening(deps: { setState: SetState; sessionRef: SessionRef; s
     setState({ type: 'listening', live: true, startedAt, partial: '' });
     void local.done
       .then(async (heard) => {
-        setState({ type: 'processing' });
+        setState({ type: 'reading' });
         await finish(heard, { recording, startedAt });
       })
       .catch(() => setState({ type: 'error', message: MESSAGES.voice.unsupported }))
@@ -111,7 +113,7 @@ function useClipRecording(deps: { setState: SetState; sessionRef: SessionRef; se
     setState({ type: 'listening', live: false, startedAt: Date.now(), partial: '' });
     const audio = await started.recording.done;
     setStream(null);
-    setState({ type: 'processing' });
+    setState({ type: 'reading' });
     setState({ type: 'sent', ...(await submitClip(queue, { audio, mixedHeard: false })) });
   }, [queue, setState, sessionRef, setStream]);
 }
