@@ -135,7 +135,12 @@ public object JournalBuilder {
 
     private fun withUnit(count: String?, quantity: Double?, unit: String, item: String?): String {
         val unitWord = if (quantity == null || quantity == 1.0) singularUnit(unit) else pluralUnit(unit)
-        val tail = if (item == null) "" else if (item.lowercase().startsWith("of ")) " $item" else " of $item"
+        val tail =
+            when {
+                item == null -> ""
+                item.lowercase().startsWith("of ") -> " $item"
+                else -> " of $item"
+            }
         return listOfNotNull(count, unitWord).joinToString(" ") + tail
     }
 
