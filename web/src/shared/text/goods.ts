@@ -39,6 +39,12 @@ function withUnit(parts: { quantity: number | null; count: string | null; unit: 
   return `${count === null ? '' : `${count} `}${unitWord}${tail}`;
 }
 
+/** "crate of egg" as the item, with no unit: the first word is the unit. */
+function unitInItem(item: string | null): { unit: string; item: string } | null {
+  const match = item === null ? null : /^([a-z]+)\s+of\s+(.+)$/i.exec(item);
+  return match?.[1] === undefined || match[2] === undefined ? null : { unit: match[1], item: match[2] };
+}
+
 /** The goods phrase, or null when there is nothing to say. */
 export function describeGoods(goods: { readonly quantity: number | null; readonly unit: string | null; readonly item: string | null }): string | null {
   const unit = clean(goods.unit);
@@ -46,6 +52,8 @@ export function describeGoods(goods: { readonly quantity: number | null; readonl
   const { quantity } = goods;
   const count = quantity === null ? null : formatQuantity(quantity);
   if (unit !== null) return withUnit({ quantity, count, unit, item });
+  const measured = quantity === null ? null : unitInItem(item);
+  if (measured !== null) return withUnit({ quantity, count, ...measured });
   if (item === null) return count;
   return count === null || quantity === 1 ? item : `${count} ${item}`;
 }

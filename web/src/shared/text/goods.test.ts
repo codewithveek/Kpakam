@@ -15,6 +15,8 @@ describe('describeGoods', () => {
     [{ quantity: null, unit: 'bag', item: 'rice' }, 'bag of rice'],
     [{ quantity: 1, unit: null, item: 'transport' }, 'transport'],
     [{ quantity: 4, unit: null, item: 'loaves of bread' }, '4 loaves of bread'],
+    [{ quantity: 2, unit: null, item: 'crate of egg' }, '2 crates of egg'],
+    [{ quantity: 1, unit: null, item: 'bags of rice' }, '1 bag of rice'],
     [{ quantity: null, unit: null, item: 'milk' }, 'milk'],
     [{ quantity: null, unit: null, item: null }, null],
   ])('%o → %s', (goods, phrase) => {

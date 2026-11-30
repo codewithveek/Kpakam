@@ -52,7 +52,8 @@ zeros (`3`, `2.5`).
   already starts with `of `. Examples: `3 bags of rice`, `1 bag of rice`,
   `2.5 litres of palm oil`, `2 paint of garri`.
 - Without a unit: `quantity item`, but just `item` when the quantity is 1
-  (`transport`, not `1 transport`).
+  (`transport`, not `1 transport`). When the item itself starts with a word and
+  `of` (`crate of egg`), that word is the unit: `2 crates of egg`.
 - Nothing at all: the kind label: `Sale`, `Expense`, `Repayment`, `Credit sale`.
 
 Trim to 120 characters.

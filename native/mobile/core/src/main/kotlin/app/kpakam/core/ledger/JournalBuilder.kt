@@ -122,16 +122,21 @@ public object JournalBuilder {
         val item = draft.item?.trim()?.ifEmpty { null }
         val quantity = draft.quantity
         val count = quantity?.let(::formatQuantity)
-        if (unit != null) {
-            val unitWord = if (quantity == null || quantity == 1.0) singularUnit(unit) else pluralUnit(unit)
-            val tail = if (item == null) "" else if (item.lowercase().startsWith("of ")) " $item" else " of $item"
-            return listOfNotNull(count, unitWord).joinToString(" ") + tail
-        }
+        if (unit != null) return withUnit(count, quantity, unit, item)
+        // "crate of egg" as the item, with no unit: the first word is the unit.
+        val measured = if (item == null || quantity == null) null else Regex("^([A-Za-z]+)\\s+of\\s+(.+)$").find(item)
+        if (measured != null) return withUnit(count, quantity, measured.groupValues[1], measured.groupValues[2])
         return when {
             item == null -> count
             count == null || quantity == 1.0 -> item
             else -> "$count $item"
         }
+    }
+
+    private fun withUnit(count: String?, quantity: Double?, unit: String, item: String?): String {
+        val unitWord = if (quantity == null || quantity == 1.0) singularUnit(unit) else pluralUnit(unit)
+        val tail = if (item == null) "" else if (item.lowercase().startsWith("of ")) " $item" else " of $item"
+        return listOfNotNull(count, unitWord).joinToString(" ") + tail
     }
 
     private val invariantUnits = setOf("kg", "g", "mg", "l", "ml", "cl", "paint", "derica", "mudu", "dozen")
