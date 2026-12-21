@@ -20,7 +20,7 @@
   "dependencies": {
     "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-virtual": "^3.14.28",
-    "firebase": "^13.4.0",
+    "firebase": "^13.5.1",
     "idb": "^8.0.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
